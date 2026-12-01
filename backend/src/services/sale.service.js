@@ -181,7 +181,8 @@ async function getSales(userId, query = {}) {
     const { startDate, endDate } = query;
 
     const where = {
-        userId
+        userId,
+        deletedAt: null
     };
 
     if (startDate || endDate) {

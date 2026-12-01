@@ -19,6 +19,8 @@ import ProductList from "../../components/ProductList/ProductList";
 import Cart from "../../components/Cart/Cart";
 import SalesHistory from "../../components/SalesHistory/SalesHistory";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+// TEMP_PILOT_DELETE
+import TempDeleteSaleModal from "../../components/TempDeleteSaleModal/TempDeleteSaleModal";
 
 import * as XLSX from "xlsx";
 
@@ -32,6 +34,7 @@ import {
 
 import {
     createSale,
+    deleteSale,
     getSales
 } from "../../services/sale.service";
 import {
@@ -105,6 +108,11 @@ function Sales() {
         useState(false);
 
     const [salesHistory, setSalesHistory] = useState([]);
+
+    // TEMP_PILOT_DELETE
+    const [saleToDelete, setSaleToDelete] = useState(null);
+    const [deletingSale, setDeletingSale] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
 
 
     const normalizeProducts = (response) => {
@@ -553,6 +561,60 @@ function Sales() {
         0
     );
 
+    // TEMP_PILOT_DELETE
+    const handleRequestDeleteSale = (sale) => {
+        setDeleteError("");
+        setSaleToDelete(sale);
+    };
+
+    const handleCancelDeleteSale = () => {
+        if (deletingSale) {
+            return;
+        }
+        setSaleToDelete(null);
+        setDeleteError("");
+    };
+
+    const handleConfirmDeleteSale = async (password) => {
+        if (!saleToDelete || deletingSale) {
+            return;
+        }
+
+        try {
+            setDeletingSale(true);
+            setDeleteError("");
+
+            await deleteSale(saleToDelete.id, password);
+
+            setSaleToDelete(null);
+
+            if (salesHistory.length === 1 && historyPage > 1) {
+                setHistoryPage((currentPage) => currentPage - 1);
+            } else {
+                await loadSalesHistory();
+            }
+
+            await searchProducts();
+
+            window.dispatchEvent(new Event("sale-created"));
+
+            setSaleDialog({
+                open: true,
+                type: "success",
+                title: "Venta anulada",
+                message:
+                    "La venta se anuló y las unidades fueron devueltas al inventario."
+            });
+        } catch (error) {
+            setDeleteError(
+                error.response?.data?.message ||
+                    "No se pudo anular la venta."
+            );
+        } finally {
+            setDeletingSale(false);
+        }
+    };
+
     const exportSalesToExcel = () => {
 
         if (salesHistory.length === 0) {
@@ -839,6 +901,7 @@ function Sales() {
 
                         sales={salesHistory}
                         loading={loadingHistory}
+                        onRequestDelete={handleRequestDeleteSale}
                     />
                     <div className="sales-history-pagination">
 
@@ -908,6 +971,16 @@ function Sales() {
                         open: false
                     }))
                 }
+            />
+
+            {/* TEMP_PILOT_DELETE */}
+            <TempDeleteSaleModal
+                open={Boolean(saleToDelete)}
+                sale={saleToDelete}
+                loading={deletingSale}
+                error={deleteError}
+                onConfirm={handleConfirmDeleteSale}
+                onCancel={handleCancelDeleteSale}
             />
 
         </div>

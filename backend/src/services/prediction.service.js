@@ -212,6 +212,7 @@ async function getPredictionDetail(userId, productId) {
                 productId,
                 sale: {
                     userId,
+                    deletedAt: null,
                     createdAt: {
                         gte: historyStart,
                         lt: tomorrow

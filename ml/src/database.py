@@ -28,6 +28,7 @@ def fetch_sales_data(connection):
         INNER JOIN "product" p
             ON p.id = si."productId"
         WHERE p."deletedAt" IS NULL
+            AND s."deletedAt" IS NULL
         GROUP BY
             s."userId",
             si."productId",

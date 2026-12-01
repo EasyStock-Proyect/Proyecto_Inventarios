@@ -81,6 +81,7 @@ model Sale {
   userId     String      @db.Char(36)
   total      Decimal     @db.Decimal(10,2)
   createdAt  DateTime    @default(now())
+  deletedAt  DateTime?
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       SaleItem[]
   @@map("sale")

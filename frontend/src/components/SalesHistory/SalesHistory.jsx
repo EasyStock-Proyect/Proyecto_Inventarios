@@ -1,7 +1,8 @@
 import {
     FiChevronDown,
     FiChevronUp,
-    FiPackage
+    FiPackage,
+    FiTrash2
 } from "react-icons/fi";
 
 import { useState } from "react";
@@ -10,7 +11,8 @@ import "./SalesHistory.css";
 
 function SalesHistory({
     sales,
-    loading
+    loading,
+    onRequestDelete
 }) {
 
     const [expandedSale, setExpandedSale] = useState(null);
@@ -95,48 +97,65 @@ function SalesHistory({
                         key={sale.id}
                     >
 
-                        <button
-                            type="button"
-                            className="history-sale-header"
-                            onClick={() =>
-                                setExpandedSale(
-                                    isExpanded
-                                        ? null
-                                        : sale.id
-                                )
-                            }
-                        >
+                        <div className="history-sale-row">
 
-                            <span>
-                                {formatDate(
-                                    sale.createdAt
+                            <button
+                                type="button"
+                                className="history-sale-header"
+                                onClick={() =>
+                                    setExpandedSale(
+                                        isExpanded
+                                            ? null
+                                            : sale.id
+                                    )
+                                }
+                            >
+
+                                <span>
+                                    {formatDate(
+                                        sale.createdAt
+                                    )}
+                                </span>
+
+                                <span>
+                                    V-{String(
+                                        sale.id
+                                    ).padStart(4, "0")}
+                                </span>
+
+                                <span className="items-badge">
+                                    {items.length}{" "}
+                                    {items.length === 1
+                                        ? "item"
+                                        : "items"}
+                                </span>
+
+                                <strong>
+                                    $ {formatCurrency(total)}
+                                </strong>
+
+                                {isExpanded ? (
+                                    <FiChevronUp size={18} />
+                                ) : (
+                                    <FiChevronDown size={18} />
                                 )}
-                            </span>
 
-                            <span>
-                                V-{String(
-                                    sale.id
-                                ).padStart(4, "0")}
-                            </span>
+                            </button>
 
-                            <span className="items-badge">
-                                {items.length}{" "}
-                                {items.length === 1
-                                    ? "item"
-                                    : "items"}
-                            </span>
-
-                            <strong>
-                                $ {formatCurrency(total)}
-                            </strong>
-
-                            {isExpanded ? (
-                                <FiChevronUp size={18} />
-                            ) : (
-                                <FiChevronDown size={18} />
+                            {/* TEMP_PILOT_DELETE */}
+                            {onRequestDelete && (
+                                <button
+                                    type="button"
+                                    className="history-sale-delete-button"
+                                    onClick={() => onRequestDelete(sale)}
+                                    aria-label={`Anular venta V-${String(sale.id).padStart(4, "0")}`}
+                                    title="Anular venta"
+                                >
+                                    <FiTrash2 size={16} />
+                                </button>
                             )}
 
-                        </button>
+                        </div>
 
                         {isExpanded && (
 

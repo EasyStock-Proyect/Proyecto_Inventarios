@@ -22,3 +22,19 @@ export const getSales = async (params = {}) => {
 
     return response.data;
 };
+
+
+// TEMP_PILOT_DELETE
+export const deleteSale = async (saleId, password) => {
+
+    const response = await api.delete(
+        `/sales/${saleId}`,
+        {
+            headers: {
+                "x-delete-password": password
+            }
+        }
+    );
+
+    return response.data;
+};
