@@ -3,8 +3,15 @@ jest.mock("../src/services/sale.service", () => ({
     getSales: jest.fn()
 }));
 
+jest.mock("../src/services/tempPilotSaleDelete.service", () => ({
+    cancelSale: jest.fn()
+}));
+
 const saleService =
     require("../src/services/sale.service");
+
+const tempPilotSaleDeleteService =
+    require("../src/services/tempPilotSaleDelete.service");
 
 const controller =
     require("../src/controllers/sale.controller");
@@ -98,4 +105,54 @@ test("getSales error", async () => {
     );
 
     expect(res.status).toHaveBeenCalledWith(400);
+});
+
+test("deleteSale exitoso", async () => {
+    const res = response();
+    const cancelledSale = {
+        id: "sale1",
+        restoredItemsCount: 1,
+        restoredUnits: 2
+    };
+
+    tempPilotSaleDeleteService.cancelSale.mockResolvedValue(cancelledSale);
+
+    await controller.deleteSale(
+        {
+            user: { id: "user1" },
+            params: { id: "sale1" }
+        },
+        res
+    );
+
+    expect(tempPilotSaleDeleteService.cancelSale).toHaveBeenCalledWith(
+        "user1",
+        "sale1"
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+        message: "Venta anulada exitosamente.",
+        sale: cancelledSale
+    });
+});
+
+test("deleteSale propaga status 409 cuando ya fue anulada", async () => {
+    const res = response();
+    const error = new Error("Esta venta ya fue anulada.");
+    error.status = 409;
+
+    tempPilotSaleDeleteService.cancelSale.mockRejectedValue(error);
+
+    await controller.deleteSale(
+        {
+            user: { id: "user1" },
+            params: { id: "sale1" }
+        },
+        res
+    );
+
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith({
+        message: "Esta venta ya fue anulada."
+    });
 });

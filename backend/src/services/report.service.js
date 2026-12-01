@@ -123,7 +123,8 @@ const getSalesReport = async ({
     }
 
     const where = {
-        userId
+        userId,
+        deletedAt: null
     };
 
     if (fromDate || toDate) {
@@ -291,6 +292,22 @@ const getSalesReport = async ({
     return report;
 };
 
+const invalidateUserReportCache = (userId) => {
+    if (!userId) {
+        reportCache.clear();
+        return;
+    }
+
+    const prefix = `${userId}:`;
+
+    for (const key of reportCache.keys()) {
+        if (key.startsWith(prefix)) {
+            reportCache.delete(key);
+        }
+    }
+};
+
 module.exports = {
-    getSalesReport
+    getSalesReport,
+    invalidateUserReportCache
 };

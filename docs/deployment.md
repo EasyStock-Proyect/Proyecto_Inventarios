@@ -25,7 +25,13 @@ El workflow del backend usa inicio de sesión federado de Azure y requiere los s
 
 La aplicación desplegada es el contenido de `backend/`. El entorno de App Service debe proporcionar al menos `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL` y, si corresponde, `PORT`/`NODE_ENV`. `DATABASE_URL` apunta a Azure Database for PostgreSQL.
 
-El workflow ejecuta `prisma migrate deploy` solo contra su base PostgreSQL de CI antes de generar el artefacto. La estrategia de migración de la base productiva debe ejecutarse de forma controlada y separada del entorno de pruebas.
+El job `build` ejecuta `prisma migrate deploy` contra su base PostgreSQL efímera de CI antes de correr las pruebas y generar el artefacto. Posteriormente, el job `deploy` automatiza las migraciones de producción justo antes de `azure/webapps-deploy@v3`: instala dependencias en `backend/` con `npm ci --ignore-scripts`, obtiene `DATABASE_URL` desde `secrets.AZURE_DATABASE_URL` (si está definido) o desde los App Settings de `easystock-api-dev` mediante Azure CLI (`az webapp config appsettings list`), ejecuta `npx prisma migrate deploy` y limpia `node_modules` antes de publicar el paquete en App Service (manteniendo `start` y `postinstall` libres de migraciones).
+
+Si las reglas de firewall de Azure Database for PostgreSQL impiden la conexión desde los runners de GitHub Actions, las migraciones pendientes pueden aplicarse manualmente desde local en la carpeta `backend/` antes del despliegue:
+
+```bash
+DATABASE_URL="postgresql://<usuario>:<contraseña>@<host>:5432/<base_de_datos>?sslmode=require" npx prisma migrate deploy
+```
 
 ## Azure Functions ML
 

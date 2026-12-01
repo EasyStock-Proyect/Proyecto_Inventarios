@@ -1,5 +1,9 @@
 jest.mock("../src/config/prisma", () => ({
-    $transaction: jest.fn()
+    $transaction: jest.fn(),
+    sale: {
+        findMany: jest.fn(),
+        count: jest.fn()
+    }
 }));
 
 const prisma = require("../src/config/prisma");
@@ -392,6 +396,36 @@ describe("createSale", () => {
         expect(tx.saleItem.create)
             .toHaveBeenCalledTimes(2);
 
+    });
+
+});
+
+describe("getSales", () => {
+
+    test("excluye ventas anuladas filtrando deletedAt null", async () => {
+        prisma.sale.findMany.mockResolvedValue([]);
+        prisma.sale.count.mockResolvedValue(0);
+
+        await saleService.getSales("user1", {
+            page: 1,
+            limit: 10
+        });
+
+        expect(prisma.sale.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: {
+                    userId: "user1",
+                    deletedAt: null
+                }
+            })
+        );
+
+        expect(prisma.sale.count).toHaveBeenCalledWith({
+            where: {
+                userId: "user1",
+                deletedAt: null
+            }
+        });
     });
 
 });

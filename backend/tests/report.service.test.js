@@ -95,4 +95,30 @@ describe("getSalesReport", () => {
         expect(secondReport).toBe(firstReport);
         expect(prisma.sale.findMany).toHaveBeenCalledTimes(1);
     });
+
+    test("filtra ventas anuladas (deletedAt: null) e invalida caché por usuario", async () => {
+        const params = {
+            userId: "user-invalidate",
+            from: "2020-02-01",
+            to: "2020-02-28",
+            groupBy: "month"
+        };
+
+        await reportService.getSalesReport(params);
+
+        expect(prisma.sale.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: expect.objectContaining({
+                    userId: "user-invalidate",
+                    deletedAt: null
+                })
+            })
+        );
+
+        reportService.invalidateUserReportCache("user-invalidate");
+
+        await reportService.getSalesReport(params);
+
+        expect(prisma.sale.findMany).toHaveBeenCalledTimes(2);
+    });
 });

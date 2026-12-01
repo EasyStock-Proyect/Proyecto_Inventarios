@@ -96,6 +96,47 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Set up Node.js for migrations
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install Prisma dependencies for migration
+        working-directory: backend
+        run: npm ci --ignore-scripts
+
+      - name: Run production database migrations
+        working-directory: backend
+        shell: bash
+        env:
+          AZURE_DATABASE_URL: ${{ secrets.AZURE_DATABASE_URL }}
+        run: |
+          DB_URL="${AZURE_DATABASE_URL}"
+          if [ -z "$DB_URL" ]; then
+            RESOURCE_GROUP=$(az webapp list --query "[?name=='easystock-api-dev'].resourceGroup | [0]" -o tsv)
+            if [ -n "$RESOURCE_GROUP" ]; then
+              DB_URL=$(az webapp config appsettings list \
+                --name easystock-api-dev \
+                --resource-group "$RESOURCE_GROUP" \
+                --query "[?name=='DATABASE_URL'].value | [0]" -o tsv)
+            fi
+          fi
+
+          if [ -z "$DB_URL" ]; then
+            echo "::error::No se pudo obtener DATABASE_URL desde secrets.AZURE_DATABASE_URL ni desde los App Settings de easystock-api-dev."
+            exit 1
+          fi
+
+          echo "::add-mask::$DB_URL"
+          DATABASE_URL="$DB_URL" npx prisma migrate deploy
+
+      - name: Clean temporary node_modules before deploy
+        if: always()
+        working-directory: backend
+        run: rm -rf node_modules
+
       - name: Deploy backend to Azure Web App
         uses: azure/webapps-deploy@v3
         with:

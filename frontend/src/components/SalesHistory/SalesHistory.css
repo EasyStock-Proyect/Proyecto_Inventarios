@@ -27,8 +27,19 @@
     border-bottom: none;
 }
 
+.history-sale-row {
+    display: flex;
+    align-items: stretch;
+    background: var(--card);
+}
+
+.history-sale-row:hover {
+    background: var(--muted);
+}
+
 .history-sale-header {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     min-height: 52px;
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr 1fr 24px;
@@ -36,15 +47,31 @@
     gap: 12px;
     padding: 10px 16px;
     border: none;
-    background: var(--card);
+    background: transparent;
     text-align: left;
     cursor: pointer;
     color: var(--foreground);
     box-sizing: border-box;
 }
 
-.history-sale-header:hover {
-    background: var(--muted);
+/* TEMP_PILOT_DELETE */
+.history-sale-delete-button {
+    flex-shrink: 0;
+    width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-left: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: color 0.2s, background 0.2s;
+}
+
+.history-sale-delete-button:hover {
+    background: #fee2e2;
+    color: #dc2626;
 }
 
 .history-sale-header>span,

@@ -1,4 +1,6 @@
 const saleService = require("../services/sale.service");
+// TEMP_PILOT_DELETE
+const tempPilotSaleDeleteService = require("../services/tempPilotSaleDelete.service");
 
 
 async function createSale(req, res) {
@@ -46,7 +48,33 @@ async function getSales(req, res) {
 }
 
 
+// TEMP_PILOT_DELETE
+async function deleteSale(req, res) {
+
+    try {
+
+        const sale = await tempPilotSaleDeleteService.cancelSale(
+            req.user.id,
+            req.params.id
+        );
+
+        res.status(200).json({
+            message: "Venta anulada exitosamente.",
+            sale
+        });
+
+    } catch (error) {
+
+        res.status(error.status || 400).json({
+            message: error.message
+        });
+
+    }
+}
+
+
 module.exports = {
     createSale,
-    getSales
+    getSales,
+    deleteSale
 };
